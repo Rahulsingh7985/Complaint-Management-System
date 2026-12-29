@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import { Link, withRouter } from 'react-router-dom'
 
-class Landing extends Component {
+class Navbar extends Component {
   logOut(e) {
     e.preventDefault()
     localStorage.removeItem('usertoken')
@@ -42,7 +42,7 @@ class Landing extends Component {
           </Link>
         </li>
         <li className="nav-item">
-          <a href="" onClick={this.logOut.bind(this)} className="nav-link">
+          <a href="/" onClick={this.logOut.bind(this)} className="nav-link">
             Logout
           </a>
         </li>
@@ -81,4 +81,4 @@ class Landing extends Component {
   }
 }
 
-export default withRouter(Landing)
+export default withRouter(Navbar)
