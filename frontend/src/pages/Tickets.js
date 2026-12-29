@@ -19,6 +19,7 @@ export default function Tickets() {
   const [activeId, setActiveId] = useState(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [expanded, setExpanded] = useState(null)
 
   const fail = err => setError(err.response?.data?.error || 'Request failed')
   const load = useCallback(() => getTickets(filter).then(res => setTickets(res.data)).catch(fail), [filter])
@@ -56,15 +57,24 @@ export default function Tickets() {
       )}
       {visible.map(t => (
         <article key={t._id} className={`panel ticket s${t.status}`}>
-          <div className="d-flex justify-content-between align-items-start">
-            <h2 className="h5">{t.name}</h2>
-            <Badge pill variant={STATUSES[t.status].color}>{STATUSES[t.status].label}</Badge>
+          {t.img && (
+            <a className="ticket-thumb" href={`${API_URL}/public/${t.img}`}>
+              <img alt={`Attachment for ${t.name}`} src={`${API_URL}/public/${t.img}`} />
+            </a>
+          )}
+          <div className="ticket-body">
+            <h2 className="h6 mb-1">{t.name}</h2>
+            <p className="mb-1">{t.content}</p>
+            {(expanded === t._id ? t.messages : t.messages.slice(-1)).map(m => <div className="msg" key={m._id}>{m.text}</div>)}
+            {t.messages.length > 1 && (
+              <Button variant="link" size="sm" className="p-0" aria-expanded={expanded === t._id} onClick={() => setExpanded(expanded === t._id ? null : t._id)}>
+                {expanded === t._id ? 'Hide earlier messages' : `Show all ${t.messages.length} messages`}
+              </Button>
+            )}
           </div>
-          <p>{t.content}</p>
-          {t.img && <a href={`${API_URL}/public/${t.img}`}><img className="mb-3" alt={`Attachment for ${t.name}`} src={`${API_URL}/public/${t.img}`} /></a>}
-          {t.messages.map(m => <div className="msg" key={m._id}>{m.text}</div>)}
-          <div className="mt-3">
-            <Button size="sm" className="mr-2" onClick={() => setActiveId(t._id)}>Add message</Button>
+          <div className="ticket-side">
+            <Badge pill variant={STATUSES[t.status].color}>{STATUSES[t.status].label}</Badge>
+            <Button size="sm" onClick={() => setActiveId(t._id)}>Add message</Button>
             {isAdmin && (
               <Dropdown className="d-inline">
                 <Dropdown.Toggle size="sm" variant="outline-secondary" id={`status-${t._id}`}>Change status</Dropdown.Toggle>
