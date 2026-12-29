@@ -1,60 +1,15 @@
-import React, { Component } from 'react'
-import jwt_decode from 'jwt-decode'
+import React from 'react'
+import { currentUser } from '../components/PrivateRoute'
 
-class Profile extends Component {
-  constructor() {
-    super()
-    this.state = {
-      first_name: '',
-      last_name: '',
-      email: '',
-      role:'',
-      errors: {}
-    }
-  }
-
-  componentDidMount() {
-    const token = localStorage.usertoken
-    const decoded = jwt_decode(token)
-    this.setState({
-      first_name: decoded.first_name,
-      last_name: decoded.last_name,
-      email: decoded.email,
-      role:decoded.role
-    })
-  }
-
-  render() {
-    return (
-      <div className="container">
-        <div className="jumbotron mt-5">
-          <div className="col-sm-8 mx-auto">
-            <h1 className="text-center">PROFILE</h1>
-          </div>
-          <table className="table col-md-6 mx-auto">
-            <tbody>
-              <tr>
-                <td>First Name</td>
-                <td>{this.state.first_name}</td>
-              </tr>
-              <tr>
-                <td>Last Name</td>
-                <td>{this.state.last_name}</td>
-              </tr>
-              <tr>
-                <td>Email</td>
-                <td>{this.state.email}</td>
-              </tr>
-              <tr>
-                <td>role</td>
-                <td>{this.state.role === 1 ? 'Admin' : 'User'}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+export default function Profile() {
+  const user = currentUser()
+  return (
+    <div className="page">
+      <div className="panel narrow">
+        <h1 className="h3">{user.first_name} {user.last_name}</h1>
+        <p className="mb-1">{user.email}</p>
+        <span className="badge badge-secondary">{user.role === 1 ? 'Admin' : 'User'}</span>
       </div>
-    )
-  }
+    </div>
+  )
 }
-
-export default Profile

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Badge, Button, Dropdown, Form, Modal, Table } from 'react-bootstrap'
+import { Badge, Button, Dropdown, Form, Modal } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import { currentUser } from '../components/PrivateRoute'
 import { API_URL } from '../services/api'
 import { getTickets, addMessage, changeStatus } from '../services/ticketService'
 
 const STATUSES = [
-  { label: 'Opening', color: 'primary' },
+  { label: 'Open', color: 'primary' },
   { label: 'Waiting', color: 'danger' },
   { label: 'Closed', color: 'success' }
 ]
@@ -38,44 +39,45 @@ export default function Tickets() {
   const visible = tickets.filter(t => (t.name || '').toLowerCase().includes(search.toLowerCase()))
 
   return (
-    <div className="mt-4">
-      <h1 className="text-center">{isAdmin ? 'All Tickets' : 'My Tickets'}</h1>
+    <div className="page">
+      <h1 className="mb-3">{isAdmin ? 'All tickets' : 'My tickets'}</h1>
       {error && <div className="alert alert-danger">{error}</div>}
-      {STATUSES.map((s, i) => (
-        <Button key={s.label} variant={s.color} className="mr-2" onClick={() => setFilter(i)}>{s.label}</Button>
-      ))}
-      <Button variant="dark" onClick={() => setFilter(undefined)}>All</Button>
-      <Form.Control className="my-3" placeholder="Search ticket name" value={search} onChange={e => setSearch(e.target.value)} />
+      <div className="d-flex flex-wrap mb-3">
+        {[undefined, 0, 1, 2].map(i => (
+          <Button key={String(i)} className="mr-2 mb-2" variant={filter === i ? 'primary' : 'outline-secondary'} onClick={() => setFilter(i)}>
+            {i === undefined ? 'All' : STATUSES[i].label}
+          </Button>
+        ))}
+        <Form.Control className="ml-md-auto w-auto mb-2" placeholder="Search by title" aria-label="Search by title" value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
 
-      <Table responsive size="sm">
-        <thead>
-          <tr><th>Name</th><th>Content</th><th>Image</th><th>Messages</th><th>Status</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-          {visible.map(t => (
-            <tr key={t._id}>
-              <td>{t.name}</td>
-              <td>{t.content}</td>
-              <td>{t.img && <a href={`${API_URL}/public/${t.img}`}><img width="100" alt={t.name} src={`${API_URL}/public/${t.img}`} /></a>}</td>
-              <td>{t.messages.map(m => <div key={m._id}>{m.text}</div>)}</td>
-              <td><Badge pill variant={STATUSES[t.status].color}>{STATUSES[t.status].label}</Badge></td>
-              <td>
-                <Button size="sm" className="mr-2" onClick={() => setActiveId(t._id)}>Add Message</Button>
-                {isAdmin && (
-                  <Dropdown className="d-inline">
-                    <Dropdown.Toggle size="sm" variant="success" id={`status-${t._id}`}>Change Status</Dropdown.Toggle>
-                    <Dropdown.Menu>
-                      {STATUSES.map((s, i) => (
-                        <Dropdown.Item key={s.label} onClick={() => changeStatus(t._id, i).then(load).catch(fail)}>{s.label}</Dropdown.Item>
-                      ))}
-                    </Dropdown.Menu>
-                  </Dropdown>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      {visible.length === 0 && (
+        <div className="panel text-center">No tickets to show. <Link to="/addTicket">Create a ticket</Link></div>
+      )}
+      {visible.map(t => (
+        <article key={t._id} className={`panel ticket s${t.status}`}>
+          <div className="d-flex justify-content-between align-items-start">
+            <h2 className="h5">{t.name}</h2>
+            <Badge pill variant={STATUSES[t.status].color}>{STATUSES[t.status].label}</Badge>
+          </div>
+          <p>{t.content}</p>
+          {t.img && <a href={`${API_URL}/public/${t.img}`}><img className="mb-3" alt={`Attachment for ${t.name}`} src={`${API_URL}/public/${t.img}`} /></a>}
+          {t.messages.map(m => <div className="msg" key={m._id}>{m.text}</div>)}
+          <div className="mt-3">
+            <Button size="sm" className="mr-2" onClick={() => setActiveId(t._id)}>Add message</Button>
+            {isAdmin && (
+              <Dropdown className="d-inline">
+                <Dropdown.Toggle size="sm" variant="outline-secondary" id={`status-${t._id}`}>Change status</Dropdown.Toggle>
+                <Dropdown.Menu>
+                  {STATUSES.map((s, i) => (
+                    <Dropdown.Item key={s.label} onClick={() => changeStatus(t._id, i).then(load).catch(fail)}>{s.label}</Dropdown.Item>
+                  ))}
+                </Dropdown.Menu>
+              </Dropdown>
+            )}
+          </div>
+        </article>
+      ))}
 
       <Modal show={activeId !== null} onHide={() => setActiveId(null)}>
         <Form onSubmit={submitMessage}>

@@ -1,84 +1,34 @@
-import React, { Component } from 'react'
-import { Link, withRouter } from 'react-router-dom'
+import React from 'react'
+import { Link, NavLink, withRouter } from 'react-router-dom'
+import { Container, Nav, Navbar as Bar } from 'react-bootstrap'
+import { currentUser } from './PrivateRoute'
 
-class Navbar extends Component {
-  logOut(e) {
-    e.preventDefault()
+function Navbar({ history }) {
+  const links = currentUser()
+    ? [['/tickets', 'Tickets'], ['/addTicket', 'New ticket'], ['/userProfile', 'Profile']]
+    : [['/login', 'Log in'], ['/register', 'Register']]
+
+  const logOut = () => {
     localStorage.removeItem('usertoken')
-    this.props.history.push(`/`)
+    history.push('/')
   }
 
-  render() {
-    const loginRegLink = (
-      <ul className="navbar-nav">
-        <li className="nav-item">
-          <Link to="/login" className="nav-link">
-            Login
-          </Link>
-        </li>
-        <li className="nav-item">
-          <Link to="/register" className="nav-link">
-            Register
-          </Link>
-        </li>
-      </ul>
-    )
-
-    const userLink = (
-      <ul className="navbar-nav">
-        <li className="nav-item">
-          <Link to="/addTicket" className="nav-link">
-            AddTicket
-          </Link>
-        </li>
-        <li className="nav-item">
-          <Link to="/tickets" className="nav-link">
-            Tickets 
-          </Link>
-        </li>
-        <li className="nav-item">
-          <Link to="/userProfile" className="nav-link">
-            Profile
-          </Link>
-        </li>
-        <li className="nav-item">
-          <a href="/" onClick={this.logOut.bind(this)} className="nav-link">
-            Logout
-          </a>
-        </li>
-      </ul>
-    )
-
-    return (
-      <nav className="navbar navbar-expand-lg navbar-dark bg-dark rounded">
-        <button
-          className="navbar-toggler"
-          type="button"
-          data-toggle="collapse"
-          data-target="#navbarsExample10"
-          aria-controls="navbarsExample10"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span className="navbar-toggler-icon" />
-        </button>
-
-        <div
-          className="collapse navbar-collapse justify-content-md-center"
-          id="navbarsExample10"
-        >
-          <ul className="navbar-nav">
-            <li className="nav-item">
-              <Link to="/" className="nav-link">
-                Home
-              </Link>
-            </li>
-          </ul>
-          {localStorage.usertoken ? userLink : loginRegLink}
-        </div>
-      </nav>
-    )
-  }
+  return (
+    <Bar expand="md" variant="dark" className="topbar" collapseOnSelect>
+      <Container>
+        <Bar.Brand as={Link} to="/">Complaint Desk</Bar.Brand>
+        <Bar.Toggle aria-controls="menu" />
+        <Bar.Collapse id="menu">
+          <Nav className="ml-auto">
+            {links.map(([to, label]) => (
+              <Nav.Link as={NavLink} key={to} to={to} eventKey={to} active={false}>{label}</Nav.Link>
+            ))}
+            {currentUser() && <Nav.Link eventKey="out" onClick={logOut}>Log out</Nav.Link>}
+          </Nav>
+        </Bar.Collapse>
+      </Container>
+    </Bar>
+  )
 }
 
 export default withRouter(Navbar)

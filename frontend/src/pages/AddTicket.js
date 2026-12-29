@@ -12,14 +12,16 @@ export default function AddTicket({ history }) {
   }
 
   return (
-    <form className="col-md-6 mt-5 mx-auto" onSubmit={onSubmit}>
-      <h1 className="h3 mb-3">Add Ticket</h1>
+    <div className="page">
+    <form className="panel narrow" onSubmit={onSubmit}>
+      <h1 className="h3 mb-3">New ticket</h1>
       {error && <div className="alert alert-danger">{error}</div>}
-      <input className="form-control mb-3" name="name" placeholder="Ticket name" required />
-      <textarea className="form-control mb-3" name="content" placeholder="Content" required />
-      <textarea className="form-control mb-3" name="messages" placeholder="Message" />
+      <input className="form-control mb-3" name="name" placeholder="Short title" aria-label="Title" required />
+      <textarea className="form-control mb-3" name="content" placeholder="What went wrong?" aria-label="Description" rows="4" required />
+      <textarea className="form-control mb-3" name="messages" placeholder="Extra note (optional)" aria-label="Note" />
       <input className="mb-3 d-block" type="file" name="img" accept="image/*" />
-      <button className="btn btn-primary btn-block" type="submit">Submit</button>
+      <button className="btn btn-primary btn-block" type="submit">Create ticket</button>
     </form>
+    </div>
   )
 }
